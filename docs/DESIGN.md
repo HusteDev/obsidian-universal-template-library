@@ -22,7 +22,7 @@ Two repos **[confirm names]**:
 | Repo | Contents |
 |---|---|
 | `obsidian-universal-template-library` | The plugin (this repo). Includes the scanner module. |
-| `obsidian-template-library` | Curated templates, CI, generated `index.json`. |
+| `utl-templates` | Curated templates, CI, generated `index.json`. |
 
 Plugin runtime
 - `LibraryClient`: fetches signed `index.json` and template files via `requestUrl` (no `fetch`, no CORS issues, mobile-safe).
@@ -143,7 +143,7 @@ Threat: a template is a program when it contains scripts. Templater and dataview
 
 ## 8. Open decisions **[confirm]**
 
-1. Repo names (`obsidian-template-library` for the library).
+1. Repo names (`utl-templates` for the library).
 2. Scanner lives in the plugin repo and is consumed by library CI as a pinned release tarball (vs. a third repo).
 3. Default: script templates disabled until the user opts in.
 4. High-risk templates hidden by default, or rejected outright from the library.
