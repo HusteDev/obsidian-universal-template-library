@@ -1,0 +1,11 @@
+.utl-modal .utl-search { width: 100%; margin-bottom: var(--size-4-2); }
+.utl-body { display: flex; gap: var(--size-4-3); min-height: 320px; }
+.utl-list { flex: 0 0 35%; overflow-y: auto; max-height: 60vh; }
+.utl-preview { flex: 1; overflow-y: auto; max-height: 60vh; }
+.utl-row { padding: var(--size-4-2); border-radius: var(--radius-s); cursor: pointer; }
+.utl-row:hover { background: var(--background-modifier-hover); }
+.utl-row-title { font-weight: var(--font-semibold); }
+.utl-row-meta { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.utl-actions { display: flex; flex-wrap: wrap; gap: var(--size-4-2); margin: var(--size-4-2) 0; }
+.utl-render { border-top: 1px solid var(--background-modifier-border); padding-top: var(--size-4-2); }
+@media (max-width: 600px) { .utl-body { flex-direction: column; } .utl-list { flex: none; max-height: 25vh; } }

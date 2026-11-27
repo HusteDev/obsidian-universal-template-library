@@ -143,11 +143,11 @@ Threat: a template is a program when it contains scripts. Templater and dataview
 
 ## 8. Open decisions **[confirm]**
 
-1. Repo names (`utl-templates` for the library).
-2. Scanner lives in the plugin repo and is consumed by library CI as a pinned release tarball (vs. a third repo).
-3. Default: script templates disabled until the user opts in.
-4. High-risk templates hidden by default, or rejected outright from the library.
-5. Index hosting: GitHub Pages vs. release asset.
+1. Repo names: `utl-templates` for the library. CONFIRMED.
+2. Scanner lives in the plugin repo, consumed by library CI as a pinned release tarball. CONFIRMED.
+3. Script templates disabled until the user opts in. CONFIRMED.
+4. High-risk templates rejected outright from the library (revisit later). CONFIRMED.
+5. Index hosting: GitHub Pages. CONFIRMED.
 6. Frontmatter tagging of installed notes.
 
 ## 9. Reconciliation with original plan and critique

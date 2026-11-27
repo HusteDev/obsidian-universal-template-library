@@ -1,0 +1,10 @@
+{
+  "id": "universal-template-library",
+  "name": "Universal Template Library",
+  "version": "0.0.1",
+  "minAppVersion": "1.5.0",
+  "description": "Browse, preview and install curated templates from an online library.",
+  "author": "HusteDev",
+  "authorUrl": "https://github.com/HusteDev",
+  "isDesktopOnly": false
+}
