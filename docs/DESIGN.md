@@ -50,7 +50,8 @@ revoked.json            # {id, version, reason, date}
 ## 3. Metadata schema (`meta.yaml`)
 
 ```yaml
-schema: 1
+schemaVersion: 1
+updated: 2026-11-27        # ISO date, CI-generated
 id: weekly-review            # kebab-case, unique, immutable
 name: Weekly Review
 version: 1.2.0               # semver; every content change bumps it
@@ -60,7 +61,7 @@ license: MIT                 # SPDX; must be OSI-approved
 tags: [review, planning]
 category: productivity
 kind: note | folder | bundle # single note, folder tree, or set
-engine: none | templater | dataview | quickadd | core-templates
+syntax: plain | core | templater | dataview | quickadd   # drives preview flags and insert behavior
 requires:                    # informational + gating
   plugins: [{id: templater-obsidian, minVersion: "2.0.0"}]
 minAppVersion: 1.5.0
@@ -133,11 +134,11 @@ Threat: a template is a program when it contains scripts. Templater and dataview
 | Phase | Deliverable |
 |---|---|
 | 0 | This spec; repos created (after approval). |
-| 1 | Plugin scaffold (TS, esbuild, lint, CI). Schema + sample library with 3 non-script templates. Browse/preview/install, no scripts. |
+| 1 | Plugin scaffold (TS, esbuild, lint, CI). Schema + sample library with 3 non-script templates. Browse (fuzzy search), preview, save/create-note/insert, installed-state tracking, offline cache. No scripts. |
 | 2 | Scanner module + library CI (validation, scan report on PR, index build, signing). Client-side verification. |
 | 3 | Script-bearing templates: allowlist, risk levels, consent UI, "Allow script templates" gate. |
-| 4 | Updates with diff, uninstall, revocation, offline cache. |
-| 5 | Custom/private library sources, local-folder source, submission docs, CONTRIBUTING and review checklist. |
+| 4 | Updates with diff, uninstall, revocation. |
+| 5 | Seed content (20-30 templates, each with license), submission docs, CONTRIBUTING and review checklist, custom/private library sources. |
 | 6 | Release 0.1.0, submit through the Obsidian community portal (owner submits). |
 
 ## 8. Open decisions **[confirm]**
@@ -148,3 +149,25 @@ Threat: a template is a program when it contains scripts. Templater and dataview
 4. High-risk templates hidden by default, or rejected outright from the library.
 5. Index hosting: GitHub Pages vs. release asset.
 6. Frontmatter tagging of installed notes.
+
+## 9. Reconciliation with original plan and critique
+
+| Item | Resolution |
+|---|---|
+| `fetch()` | `requestUrl` everywhere. |
+| `renderMarkdown` | `MarkdownRenderer.render(app, md, el, sourcePath, component)` with a `Component` owned by the preview view (loaded/unloaded with it). |
+| `vault.create` collisions / missing folder | `Installer` ensures folders exist (`vault.createFolder`), checks `getAbstractFileByPath`, never overwrites, applies suffix or skip. Binary assets via `vault.createBinary`. |
+| Templates folder | Resolved in order: plugin setting override, Templater `templates_folder`, core Templates `folder`, fallback `Templates/`. Reading other plugins' settings uses private APIs, so it is best effort with a visible, editable result. |
+| `this` bug in snippets | Installer is a class with injected `app`; no free functions using `this`. |
+| Search | `prepareFuzzySearch` over name, tags, description. |
+| Schema | Added: `id`, `version`, `author`, `license`, `sha256` per file, `updated`, `schemaVersion`, `syntax`, `requires.plugins` as plugin ids, multi-file `files[]` incl. assets. Assets: images/fonts only; SVG with script, external references or `foreignObject` rejected by CI. |
+| Installed state | `data.json` registry: id, version, per-file installed hash, destination. Drives update offers; files whose hash differs from installed are treated as user-edited and not clobbered (`.new` copy offered). |
+| Actions | Three install actions: (1) save to templates folder, (2) create new note from template, (3) insert into active note (`editor.replaceSelection`). For `templater` syntax, insert/create leaves tags unprocessed and offers "run Templater on this file" via the Templater command if present (best effort). Core-template variables (`{{date}}`, `{{title}}`) are processed natively by Obsidian only through the Templates plugin, so for `core` syntax the plugin does not substitute; it offers the core Insert template command when available. |
+| Dependency check | Detect via `app.plugins.enabledPlugins` (private API). Best effort and advisory: warn, never block, hide the check if API absent. |
+| Offline | In Phase 1. Index cached in plugin data (`data.json`) with fetched-at time; browse and preview of cached bundles works offline; install of uncached files requires network. Manual refresh plus automatic refresh on load when stale (>24h). |
+| Submission | Web form dropped. PR to library repo plus CI (section 2/4). Optional later: a GitHub issue form that opens a PR. |
+| Ratings | Cut from v1 (GitHub API unauthenticated rate limit 60/h makes client-side use unreliable). Later option: CI-generated counts from Discussions reactions baked into `index.json`. |
+| Hosting | Index and bundles built by CI. Index served from GitHub Pages. Template files fetched by immutable commit-SHA URL via jsDelivr (CDN) with raw.githubusercontent fallback; never by branch name (jsDelivr caches branches). Hashes in the signed index make host trust irrelevant. |
+| README network disclosure | Required in plugin README: which hosts are contacted, when, and what is sent (nothing user-specific). |
+| Content supply | Seed 20-30 templates before 0.1.0, each with SPDX license and author attribution; library repo license policy: contributions must be under an OSI-approved license declared in `meta.yaml`. |
+| `isDesktopOnly` | `false`; no Node APIs. |
