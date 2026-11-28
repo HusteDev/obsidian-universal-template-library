@@ -1,11 +1,16 @@
 import { requestUrl } from "obsidian";
 import { LibraryIndex, FileEntry } from "./types";
 import { sha256Hex } from "./util";
+import { verifyIndexSignature } from "./verify";
 
 export async function fetchIndex(url: string): Promise<LibraryIndex> {
 	const res = await requestUrl({ url, method: "GET" });
 	if (res.status !== 200) throw new Error(`Index fetch failed: HTTP ${res.status}`);
-	const index = res.json as LibraryIndex;
+	const sigRes = await requestUrl({ url: `${url}.sig`, method: "GET", throw: false });
+	if (sigRes.status !== 200 || !(await verifyIndexSignature(res.text, sigRes.text))) {
+		throw new Error("Library index signature is missing or invalid; refusing to use it.");
+	}
+	const index = JSON.parse(res.text) as LibraryIndex;
 	if (!index || index.schemaVersion !== 1 || !Array.isArray(index.templates)) {
 		throw new Error("Unsupported or malformed library index.");
 	}
